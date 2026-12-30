@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 
-SU_KIEN = {8: "3ack", 14: "timeout"}   # vòng RTT xảy ra mất gói
+SU_KIEN = {7: "3ack", 11: "timeout"}   # vòng RTT xảy ra mất gói
 SO_VONG = 20
 
 def mo_phong(thuat_toan, ssthresh=8):
