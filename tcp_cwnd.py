@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 
-SU_KIEN = {3: "3ack", 14: "timeout"}  # khớp với câu hỏi của bạn; chỉnh lại nếu cần
+SU_KIEN = {3: "3ack", 14: "timeout"} 
 SO_VONG = 20
 
 def mo_phong(thuat_toan, ssthresh=8):
