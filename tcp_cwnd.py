@@ -1,34 +1,35 @@
 import matplotlib.pyplot as plt
 
-SU_KIEN = {3: "3ack", 15: "timeout"}   # vòng RTT xảy ra mất gói
+SU_KIEN = {3: "3ack", 14: "timeout"}  # khớp với câu hỏi của bạn; chỉnh lại nếu cần
 SO_VONG = 20
 
 def mo_phong(thuat_toan, ssthresh=8):
-    cwnd, lich_su = 1, []              # đơn vị: MSS
+    cwnd, lich_su = 1, []
+    dang_fast_recovery = False
+
     for rtt in range(1, SO_VONG + 1):
         lich_su.append(cwnd)
         su_kien = SU_KIEN.get(rtt)
-        if su_kien:
-            ssthresh = max(cwnd // 2, 2)
-            if su_kien == "3ack" and thuat_toan == "reno":
-                cwnd = ssthresh + 3    # fast recovery (rút gọn)
-            else:
-                cwnd = 1               # quay lại slow start
-        elif cwnd < ssthresh:
-            cwnd = min(cwnd * 2, ssthresh)   # slow start
-        else:
-            cwnd += 1                  # congestion avoidance
-    return lich_su
 
-if __name__ == "__main__":
-    x = range(1, SO_VONG + 1)
-    for ten, kieu in (("tahoe", "o-"), ("reno", "s--")):
-        ls = mo_phong(ten)
-        print(ten, ls)
-        plt.plot(x, ls, kieu, label=ten.title())
-    plt.xlabel("Vòng truyền (RTT)")
-    plt.ylabel("cwnd (MSS)")
-    plt.xticks(x)
-    plt.grid(True)
-    plt.legend()
-    plt.savefig("cwnd.png", dpi=150)
+        if su_kien == "timeout":
+            ssthresh = max(cwnd // 2, 2)
+            cwnd = 1
+            dang_fast_recovery = False
+        elif su_kien == "3ack":
+            ssthresh = max(cwnd // 2, 2)
+            if thuat_toan == "reno":
+                # Tránh tăng vọt khi cwnd đang nhỏ ở các vòng đầu
+                cwnd = min(cwnd, ssthresh + 3)
+                dang_fast_recovery = True
+            else:
+                cwnd = 1
+                dang_fast_recovery = False
+        else:
+            if dang_fast_recovery:
+                cwnd = ssthresh
+                dang_fast_recovery = False
+            elif cwnd < ssthresh:
+                cwnd = min(cwnd * 2, ssthresh)
+            else:
+                cwnd += 1
+    return lich_su
